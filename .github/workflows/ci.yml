@@ -1,0 +1,32 @@
+name: ShopKart CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test both services
+        run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Upload executable JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: shopkart-jars
+          path: |
+            catalog-service/target/catalog-service-*.jar
+            storefront-service/target/storefront-service-*.jar
+          if-no-files-found: error
+          retention-days: 7

@@ -22,7 +22,7 @@ pipeline {
         '''      
         stash name: 'catalog',
           includes: 'catalog-service/target/*.jar,catalog-service/Dockerfile'
-        stash name: 'storefront'
+        stash name: 'storefront',
           includes: 'storefront-service/target/*.jar,storefront-service/Dockerfile'
       }
     }

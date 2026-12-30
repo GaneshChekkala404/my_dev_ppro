@@ -66,7 +66,7 @@ pipeline {
                 ]) {
                     sh '''
                         set +x
-                        docker login -u "${DOCKERHUB_USERNAME}" --password-stdin
+                        echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
                         docker tag catalog-service:${BUILD_NUMBER} ${DOCKERHUB_USERNAME}/catalog-service:${BUILD_NUMBER}
                         docker push ${DOCKERHUB_USERNAME}/catalog-service:${BUILD_NUMBER}
                         docker tag storefront-service:${BUILD_NUMBER} ${DOCKERHUB_USERNAME}/storefront-service:${BUILD_NUMBER}

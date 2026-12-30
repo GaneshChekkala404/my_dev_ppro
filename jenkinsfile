@@ -1,0 +1,46 @@
+pipeline {
+  agent any
+
+  stages{
+    stage ('code checkout'){
+      steps {
+        checkout scm
+        }
+    }
+    stage ('build and test'){
+      steps{
+        sh 'mvn clean package'      
+      }
+    }
+    stage ('CQA'){
+      steps {
+            
+      }
+    }
+    stage ('quality gate') {
+      steps {
+      
+      }
+    }
+    stage ('image build') {
+      steps {
+        sh 'docker run dockerfile'
+      }
+    }
+    stage ('image scanning'){
+      steps{
+        
+      }
+    }
+    stage ('Push to ecr '){
+      steps {
+        
+      }
+    }
+    stage ('update image tags in the repo'){
+      steps{
+      
+      }
+    }
+  }
+}

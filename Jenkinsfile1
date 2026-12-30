@@ -12,13 +12,18 @@ pipeline {
     }
     stage ('build and test'){
      agent {
-        label 'ec2-builder'
+        label 'master'
         }
       steps{
         sh 'mvn clean package'      
       }
     }
-    stage ('docker build')
+    stage ('docker build'){
+    agent {
+        label 'ec2-builder'
+        }
     steps {
+     }
+   }
   }
 }

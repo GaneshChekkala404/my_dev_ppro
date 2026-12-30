@@ -26,5 +26,22 @@ pipeline {
           includes: 'storefront-service/target/*.jar,storefront-service/Dockerfile'
       }
     }
+    stage ('docker build'){ 
+      agent { 
+        label 'ec2-builder' 
+    } 
+      steps { 
+      unstash 'catalog'
+      unstash 'storefront'
+      sh ''' 
+        echo "building catalog docker image"
+        docker build -t catalog-service:${BUILD_NUMBER} ./catalog-service
+        echo "building storefront docker image"
+        docker build -t storefront-service:${BUILD_NUMBER} ./storefront-service
+        echo "Docker images created successfully"
+        docker images
+        '''
+      } 
+    }
   }
 }

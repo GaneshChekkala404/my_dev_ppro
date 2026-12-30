@@ -1,47 +1,80 @@
-pipeline {
-  agent none
 
-  stages{
-    stage ('code checkout'){
-    agent {
-        label 'master'
+pipeline {
+    agent none
+
+    stages {
+
+        stage('code checkout') {
+            agent {
+                label 'master'
+            }
+            steps {
+                checkout scm
+            }
         }
-      steps {
-        checkout scm
+
+        stage('build and test') {
+            agent {
+                label 'master'
+            }
+            steps {
+                sh '''
+                    cd catalog-service
+                    mvn clean package
+                    cd ../storefront-service
+                    mvn clean package
+                '''
+
+                stash name: 'catalog',
+                    includes: 'catalog-service/target/*.jar,catalog-service/Dockerfile'
+
+                stash name: 'storefront',
+                    includes: 'storefront-service/target/*.jar,storefront-service/Dockerfile'
+            }
+        }
+
+        stage('docker build') {
+            agent {
+                label 'ec2-builder'
+            }
+            steps {
+                unstash 'catalog'
+                unstash 'storefront'
+
+                sh '''
+                    echo "building catalog docker image"
+                    docker build -t catalog-service:${BUILD_NUMBER} ./catalog-service
+                    echo "building storefront docker image"
+                    docker build -t storefront-service:${BUILD_NUMBER} ./storefront-service
+                    echo "Docker images created successfully"
+                    docker images
+                '''
+            }
+        }
+
+        stage('docker push') {
+            agent {
+                label 'ec2-builder'
+            }
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKERHUB_USERNAME'
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        docker login -u "${DOCKERHUB_USERNAME}" --password-stdin
+                        docker tag catalog-service:${BUILD_NUMBER} ${DOCKERHUB_USERNAME}/catalog-service:${BUILD_NUMBER}
+                        docker push ${DOCKERHUB_USERNAME}/catalog-service:${BUILD_NUMBER}
+                        docker tag storefront-service:${BUILD_NUMBER} ${DOCKERHUB_USERNAME}/storefront-service:${BUILD_NUMBER}
+                        docker push ${DOCKERHUB_USERNAME}/storefront-service:${BUILD_NUMBER}
+                        docker logout
+                    '''
+                }
+            }
         }
     }
-    stage ('build and test'){
-     agent {
-        label 'master'
-        }
-      steps{
-        sh '''
-        cd catalog-service
-        mvn clean package
-        cd ../storefront-service
-        '''      
-        stash name: 'catalog',
-          includes: 'catalog-service/target/*.jar,catalog-service/Dockerfile'
-        stash name: 'storefront',
-          includes: 'storefront-service/target/*.jar,storefront-service/Dockerfile'
-      }
-    }
-    stage ('docker build'){ 
-      agent { 
-        label 'ec2-builder' 
-    } 
-      steps { 
-      unstash 'catalog'
-      unstash 'storefront'
-      sh ''' 
-        echo "building catalog docker image"
-        docker build -t catalog-service:${BUILD_NUMBER} ./catalog-service
-        echo "building storefront docker image"
-        docker build -t storefront-service:${BUILD_NUMBER} ./storefront-service
-        echo "Docker images created successfully"
-        docker images
-        '''
-      } 
-    }
-  }
 }

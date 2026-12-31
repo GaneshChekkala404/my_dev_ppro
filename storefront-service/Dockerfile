@@ -3,9 +3,9 @@ WORKDIR /app
 COPY target/*.jar app.jar
 
 FROM eclipse-temurin:21-jre
-RUN useradd --system --no-create-home appuser
+RUN useradd --system --user-group --no-create-home appuser
 WORKDIR /app
-COPY --from=prepare  --chown=appuser:appuser /app/app.jar app.jar
+COPY --from=prepare --chown=appuser:appuser /app/app.jar app.jar
 USER appuser
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

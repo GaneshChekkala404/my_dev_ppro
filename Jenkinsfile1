@@ -61,7 +61,7 @@ pipeline {
                 do 
                     echo "scanning $service"
                     docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /opt/trivy-cache:/root/.cache/ aquasec/trivy:latest image --severity HIGH,CRITICAL --exit-code 1 ${service}:${BUILD_NUMBER}
-                    echo"$service scan completed successfully"
+                    echo "$service scan completed successfully"
                 done
 
                 '''

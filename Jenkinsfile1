@@ -41,12 +41,14 @@ pipeline {
                  withSonarQubeEnv('SonarQube') {
                 sh '''
                 cd catalog-service
-                mvn sonar:sonar \
+
+                mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
                     -Dsonar.projectKey=catalog-service \
                     -Dsonar.projectName=catalog-service
 
                 cd ../storefront-service
-                mvn sonar:sonar \
+
+                mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar \
                     -Dsonar.projectKey=storefront-service \
                     -Dsonar.projectName=storefront-service
             '''

@@ -12,6 +12,7 @@ pipeline {
                 checkout scm
             }
         }
+        
 
         stage('build and test') {
             agent {
@@ -30,6 +31,22 @@ pipeline {
 
                 stash name: 'storefront',
                     includes: 'storefront-service/target/*.jar,storefront-service/Dockerfile'
+            }
+        }
+        stage('Trivy Image Scan'){
+            agent {
+                label 'ec2-builder'
+            }
+            steps {
+                sh '''
+                for service in catalog-service storefront-service
+                do 
+                    echo "scanning $service"
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /opt/trivy-cache:/root/.cache/ aquasec/trivy:latest image --severity HIGH,CRITICAL --exit-code 1 ${service}:${BUILD_NUMBER}
+                    echo"$service scan completed successfully"
+                done
+
+                '''
             }
         }
 

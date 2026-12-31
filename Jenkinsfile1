@@ -33,6 +33,34 @@ pipeline {
                     includes: 'storefront-service/target/*.jar,storefront-service/Dockerfile'
             }
         }
+        stage('CQA'){
+            agent{
+                label 'master'
+                }
+            steps{
+                 withSonarQubeEnv('SonarQube') {
+                sh '''
+                cd catalog-service
+                mvn sonar:sonar \
+                    -Dsonar.projectKey=catalog-service \
+                    -Dsonar.projectName=catalog-service
+
+                cd ../storefront-service
+                mvn sonar:sonar \
+                    -Dsonar.projectKey=storefront-service \
+                    -Dsonar.projectName=storefront-service
+            '''
+                }
+            }
+        }
+        stage('Quality Gate') {
+            agent none
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                waitForQualityGate abortPipeline: true
+                }
+            }
+        }
         stage('docker build') {
             agent {
                 label 'ec2-builder'
